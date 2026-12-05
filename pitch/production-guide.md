@@ -1,6 +1,6 @@
 # Making the 3-minute video
 
-Script: `video-script.txt` (436 words, 12 paragraphs, about 2 min 55 s spoken).
+Script: `video-script.txt` (440 words, 12 paragraphs, about 2 min 56 s spoken).
 Slides: the "Notice — pitch deck" artifact.
 App: https://notice-304569091864.asia-southeast1.run.app
 
