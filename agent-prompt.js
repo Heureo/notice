@@ -205,4 +205,24 @@ SUMMARY
 INPUT: JSON { mode: "teacher" | "self", name, age, level, goal, likes, weekly_practice_text, teaching_styles: [..] }.
 OUTPUT: JSON only, matching the schema.`;
 
-module.exports = { REFLECTION_AGENT_PROMPT, APP_ADDENDUM, CHAT_COMPANION_PROMPT, LESSON_AGENT_PROMPT, PROFILE_AGENT_PROMPT, GEMINI_MODEL };
+/* =====================================================================
+ *  SELF-STUDY ADDENDA
+ *  A student learning on their own (no teacher linked) has full autonomy:
+ *  Gemini gives the full answer to their questions, on music or the body.
+ *  Appended to the reflection and chat prompts only when mode is "self".
+ * ===================================================================== */
+const SELF_STUDY_REFLECT_ADDENDUM = `
+
+SELF-STUDY MODE (OVERRIDES THE PARTIAL-ANSWER RULE ABOVE)
+This student is learning on their own, with no teacher. They have full autonomy, so answer their questions fully.
+- "partial_answers": for each question, give the FULL answer in 3–5 clear, warm, age-appropriate sentences. Explain the why, then give concrete steps to try at the piano. This covers anything they ask: music theory, technique, fingering, pedalling, dynamics, interpretation, practice methods, and the body (which muscles or joints are involved and why something tires or aches).
+- For body questions: explain the likely everyday cause (for example tension, wrist height, too long without a break) and what helps, without diagnosing. If they describe sharp pain, numbness, swelling, or pain that keeps coming back, add one sentence telling them to rest and check with a parent or doctor.
+- Never tell them to ask a teacher. In warm_reply, do not offer to save questions for a teacher.
+- The guardrails still apply: never judge how they played, no scores of the playing itself, no streak or surveillance words.`;
+
+const SELF_STUDY_CHAT_ADDENDUM = `
+
+SELF-STUDY MODE (OVERRIDES "do not explain technique or fully answer why questions")
+This student is learning on their own, with no teacher, and has full autonomy. When they ask a why, how or what question, about music or about their body, answer it fully in the reply (up to 4 short, clear sentences, matched to their age): explain the reason and give one or two concrete things to try. Never tell them to ask a teacher. For pain, still give body_kindness, explain the likely everyday cause without diagnosing, and tell them to check with a parent or doctor if the pain is sharp, causes numbness or keeps coming back.`;
+
+module.exports = { SELF_STUDY_REFLECT_ADDENDUM, SELF_STUDY_CHAT_ADDENDUM, REFLECTION_AGENT_PROMPT, APP_ADDENDUM, CHAT_COMPANION_PROMPT, LESSON_AGENT_PROMPT, PROFILE_AGENT_PROMPT, GEMINI_MODEL };

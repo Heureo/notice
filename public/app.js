@@ -53,7 +53,7 @@ async function callReflectionAgent(reflectionText, student = me()) {
     const res = await fetch("/api/reflect", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: reflectionText, age: student.age }),
+      body: JSON.stringify({ text: reflectionText, age: student.age, self: selfMode() }),
     });
     if (!res.ok) throw new Error(`Server ${res.status}: ${await res.text()}`);
     return { ...normaliseResult(await res.json()), source: "gemini" };
@@ -787,7 +787,7 @@ async function callChatAgent(chat) {
   const last = chat.msgs.at(-1);
   const history = chat.msgs.slice(0, -1).slice(-12).map((m) => ({ from: m.role === "me" ? "student" : "companion", text: m.text }));
   try {
-    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ age: me().age, history, message: last.text, minutesSoFar: chat.minutes }) });
+    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ age: me().age, history, message: last.text, minutesSoFar: chat.minutes, self: selfMode() }) });
     if (res.ok) { const r = await res.json(); if (typeof r?.reply === "string") return { ...r, source: "gemini" }; }
   } catch { /* offline */ }
   return { ...mockChatAgent(last.text, chat), source: "offline" };
@@ -1115,7 +1115,7 @@ function fixCard(r) {
 /* One question: a starting point (partial answer) → "bring it to my lesson?" */
 function questionCard(q, i) {
   const partial = q.partialAnswer ? `
-      <div class="q-partial"><span>${ic("bulb")} A starting point</span>${esc(q.partialAnswer)}
+      <div class="q-partial"><span>${ic("bulb")} ${selfMode() ? "Gemini's answer" : "A starting point"}</span>${esc(q.partialAnswer)}
         <div class="q-ok">${q.understood ? `<span class="understood">${ic("check")} ${esc(COPY.ok)}</span>` : `<button class="btn sage" data-act="ok" data-i="${i}">${esc(COPY.ok)}</button>`}</div>
       </div>` : "";
   let decision;

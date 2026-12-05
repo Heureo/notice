@@ -1,0 +1,79 @@
+NOTICE — VIDEO VOICE-OVER FOR COSYVOICE
+12 clips, 461 words, about 2 min 56 s at speed 1.0.
+Paste each clip into CosyVoice exactly as written. Save as vo01.wav ... vo12.wav.
+("Miz Tan" is written that way on purpose, so the voice doesn't read "Ms." as "M S".)
+
+==================================================
+COSYVOICE STEPS
+==================================================
+
+1. Record your voice sample (about 8 s, quiet room, no music or echo, WAV or MP3).
+   Read this line calmly:
+   Hi, I'm going to show you something we built for piano students. It's gentle, it's simple, and it listens.
+
+2. Open the CosyVoice web demo (ModelScope or Hugging Face).
+
+3. Inference mode (推理模式): 3s极速复刻
+   (If your sample is in Chinese, use 跨语种复刻 instead.)
+
+4. Prompt audio (选择 / 录制prompt音频文件): upload your sample from step 1.
+
+5. Prompt text (输入prompt文本): paste exactly the line from step 1, same punctuation.
+
+6. Text to synthesise (输入合成文本): paste ONE clip only (start with vo01).
+
+7. Settings:
+   - Random seed (随机推理种子): 1986
+   - Streaming (流式推理): OFF
+   - Speed (速度调节): 1.0
+
+8. Generate and listen. If good, download as vo01.wav.
+   If not, try another seed. Once one sounds right, KEEP THAT SEED for every clip.
+
+9. Repeat steps 6-8 for vo02 to vo12. Only change the text box.
+
+10. Check the total length of all 12 clips: about 2:56.
+    Over 3:00? Redo at speed 1.05. Never go above 1.1.
+
+If a word comes out wrong, regenerate just that clip with another seed,
+or spell it how it sounds (e.g. "for-tay" for forte).
+
+==================================================
+CLIPS
+==================================================
+
+vo01
+Notice is a note-making app for piano students and their teachers. Talk for a minute after practice, and your own thinking comes back tidied up, with some good questions ready for your next lesson.
+
+vo02
+It's Tuesday. Your next lesson is Saturday. By then, whatever you understood during today's practice is gone. Unless you note it down with Notice.
+
+vo03
+A new student first time in? One question. Do you have a piano teacher? Lily does. One teacher invite code, and she's in. Six quick questions: her level, her goal, the music she loves, how long she can practise. Seven days, thirty minutes a day? That's three and a half hours a week, worked out for her. Gemini turns it all into a warm profile card, and her teacher sees it too. No teacher? Skip the code, and it's all just for your own self-study.
+
+vo04
+Meet Mei. She's nine, she's just closed the piano lid, and she has things to say. She says: forty-five minutes. Right hand ran ahead. Left hand alone fixed it. Why is forte harder? Which finger in bar 12? And, my wrist is a bit sore.
+
+vo05
+Notice listens. Forty-five minutes becomes her practice time, with no calculation from Mei's side. Her why is saved for later, not answered for her. And the sore wrist gets a kind, temporary fix straight away.
+
+vo06
+Then Mei says the magic words. I'm done with today's reflection. Gemini organises the student's own thinking. Her words, tidied up, still in her voice. One thinking score for the day, about how well she noticed the quality of her practice. Never about pitch or rhythm.
+
+vo07
+Her questions get a starting point from Gemini, not the answer. The rest belongs to her teacher. And Mei chooses. Bring this one to my lesson. Keep that one for me.
+
+vo08
+My progress shows her practice and her thinking, week by week. No streaks. No badges. Just a picture of how her noticing, and her playing, grow.
+
+vo09
+Over to Miz Tan's studio. And look, there's Lily, flagged as new. Mei's dashboard shows her practice and her chosen question. Never her private reflections.
+
+vo10
+After the lesson, Miz Tan talks through her feedback. Gemini drafts aims and small steps, but nothing goes to Mei yet. Anytime in the next two days, Mei says how the lesson felt, even the things that are hard to say face to face in front of a teacher. Gemini brings both sides together. Miz Tan reads it, makes a small change, and assigns homework, shaped by both of them.
+
+vo11
+No more lessons spent guessing. No more time and money lost to practice without thinking. Students walk in with their own questions, and teachers know exactly where to begin.
+
+vo12
+Notice. The student does the thinking. Gemini helps them see it.

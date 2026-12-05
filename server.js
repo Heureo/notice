@@ -23,7 +23,7 @@ const path = require("path");
   }
 })();
 
-const { REFLECTION_AGENT_PROMPT, APP_ADDENDUM, CHAT_COMPANION_PROMPT, LESSON_AGENT_PROMPT, PROFILE_AGENT_PROMPT, GEMINI_MODEL } = require("./agent-prompt");
+const { SELF_STUDY_REFLECT_ADDENDUM, SELF_STUDY_CHAT_ADDENDUM, REFLECTION_AGENT_PROMPT, APP_ADDENDUM, CHAT_COMPANION_PROMPT, LESSON_AGENT_PROMPT, PROFILE_AGENT_PROMPT, GEMINI_MODEL } = require("./agent-prompt");
 
 const PORT = process.env.PORT || 8080;
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -99,7 +99,7 @@ async function chatReply(b) {
     .map((m) => ({ from: m?.from === "companion" ? "companion" : "student", text: clip(m?.text, 600) }));
   const soFar = Number.isFinite(Number(b.minutesSoFar)) && b.minutesSoFar !== null ? Number(b.minutesSoFar) : null;
   const msg = JSON.stringify({ student_age: Number(b.age) || 10, earlier_messages: history, new_message: clip(b.message, 1500), practice_minutes_so_far: soFar });
-  return callGemini(CHAT_COMPANION_PROMPT, msg, CHAT_SCHEMA);
+  return callGemini(CHAT_COMPANION_PROMPT + (b.self === true ? SELF_STUDY_CHAT_ADDENDUM : ""), msg, CHAT_SCHEMA);
 }
 
 const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
@@ -134,14 +134,14 @@ async function buildProfile(b) {
   return callGemini(PROFILE_AGENT_PROMPT, msg, PROFILE_SCHEMA);
 }
 
-async function reflectWithGemini({ text, age }) {
+async function reflectWithGemini({ text, age, self = false }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
   const userMessage = JSON.stringify({ student_age: Number(age) || 10, voice_transcript: text });
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY.trim() },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: REFLECTION_AGENT_PROMPT + APP_ADDENDUM }] },
+      systemInstruction: { parts: [{ text: REFLECTION_AGENT_PROMPT + APP_ADDENDUM + (self ? SELF_STUDY_REFLECT_ADDENDUM : "") }] },
       contents: [{ role: "user", parts: [{ text: userMessage }] }],
       generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA },
     }),
@@ -178,9 +178,9 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/api/reflect" && req.method === "POST") {
     if (!process.env.GEMINI_API_KEY?.trim()) return sendJson(res, 503, { error: "GEMINI_API_KEY not set" });
     try {
-      const { text, name, age } = JSON.parse(await readBody(req));
+      const { text, name, age, self } = JSON.parse(await readBody(req));
       if (!text || typeof text !== "string") return sendJson(res, 400, { error: "text required" });
-      return sendJson(res, 200, await reflectWithGemini({ text: text.slice(0, MAX_TEXT), name, age }));
+      return sendJson(res, 200, await reflectWithGemini({ text: text.slice(0, MAX_TEXT), name, age, self: self === true }));
     } catch (err) {
       console.error("reflect failed:", err.message);
       return sendJson(res, 502, { error: "reflection failed" });

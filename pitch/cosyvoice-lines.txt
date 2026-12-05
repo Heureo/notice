@@ -1,0 +1,124 @@
+NOTICE — VOICE-OVER ON THE COSYVOICE "VOICE CLONING" PAGE
+Each line is under 120 characters (the page's limit). 31 lines, about 2 min 56 s in total.
+
+==================================================
+STEPS (on the page you already have open)
+==================================================
+
+1. Your voice is already cloned: "My recorded voice" under MY VOICES. Nothing to set up.
+2. Check the chip next to NEXT LINE says "Voice: My recorded voice".
+3. Copy ONE line below into the box ("Enter text to test your cloned voice").
+4. Click GENERATE SPEECH and listen.
+   - Sounds off? Click "Another take" on that line.
+   - A word wrong? Click "Edit", fix the spelling (e.g. "for-tay" for forte), and generate again.
+5. Click "Download" on that line, and rename the file to its label, e.g. vo01a.wav.
+6. Repeat for every line, in order.
+
+Put all the files in one folder (e.g. C:\notice-video). Then, in Antigravity, send this FIRST:
+
+   Join the narration pieces into one file per paragraph, with 0.25 s of silence
+   between pieces: vo01a + vo01b + vo01c -> vo01.wav, vo02a + vo02b -> vo02.wav,
+   and so on up to vo12. A label with no letter (vo12) is already a whole paragraph:
+   just copy it to vo12.wav. Then speed every vo01.wav ... vo12.wav up to 1.12x with
+   ffmpeg's atempo filter (keeps the pitch, so the voice still sounds like me), and
+   tell me the total length of all 12. It must be 2:56 or less; if it's longer, use
+   1.15x instead, but never more than 1.2x. Use ffmpeg, and ask before installing it.
+
+After that, carry on with Prompt 1 in production-guide.md as normal (it uses vo01.wav ... vo12.wav).
+
+==================================================
+LINES (copy only the text under each label)
+==================================================
+
+vo01a
+Notice is for piano students and their teachers.
+
+vo01b
+Talk for a minute after practice, and your own thinking comes back tidied up,
+
+vo01c
+with some good questions ready for your next lesson.
+
+vo02a
+It's Tuesday. Your next lesson is Saturday. By then, whatever you noticed today is gone.
+
+vo02b
+Unless you notice it with Notice.
+
+vo03a
+First time in? One question. Do you have a piano teacher? Lily does. One invite code, and she's in.
+
+vo03b
+Six quick questions: her level, her goal, the music she loves, how much she can practise.
+
+vo03c
+Seven days, thirty minutes a day? That's three and a half hours a week, worked out for her.
+
+vo03d
+Gemini turns it all into a warm profile card, and her teacher sees it too.
+
+vo03e
+No teacher? Skip the code, and it's all just for you.
+
+vo04a
+Meet Mei. She's nine, she's just closed the piano lid, and she has things to say. Forty-five minutes.
+
+vo04b
+Right hand ran ahead. Left hand alone fixed it. Why is forte harder? Which finger in bar 12?
+
+vo04c
+And, my wrist is a bit sore.
+
+vo05a
+Notice listens. Forty-five minutes becomes her practice time, with no calculation from Mei's side.
+
+vo05b
+Her why is saved for later, not answered for her. And the sore wrist gets a kind, temporary fix straight away.
+
+vo06a
+Then Mei says the magic words. I'm done with today's reflection. Gemini organises the student's own thinking.
+
+vo06b
+Her words, tidied up, still in her voice.
+
+vo06c
+One thinking score for the day, about how well she noticed the quality of her practice. Never about pitch or rhythm.
+
+vo07a
+Her questions get a starting point, not the answer. The rest belongs to her teacher. And Mei chooses.
+
+vo07b
+Bring this one to my lesson. Keep that one for me.
+
+vo08a
+My progress shows her practice and her thinking, week by week. No streaks. No badges.
+
+vo08b
+Just a picture of how her noticing, and her playing, grow.
+
+vo09a
+Over to Miz Tan's studio. And look, there's Lily, flagged as new.
+
+vo09b
+Mei's dashboard shows her practice and her chosen question. Never her private reflections.
+
+vo10a
+After the lesson, Miz Tan talks through her feedback. Gemini drafts aims and small steps, but nothing goes to Mei yet.
+
+vo10b
+Anytime in the next two days, Mei says how the lesson felt, even the things that are hard to say face to face.
+
+vo10c
+Gemini brings both sides together. Miz Tan reads it, makes a small change, and assigns.
+
+vo10d
+Homework, shaped by both of them.
+
+vo11a
+No more lessons spent guessing. No more time and money lost to practice without thinking.
+
+vo11b
+Students walk in with their own questions, and teachers know exactly where to begin.
+
+vo12
+Notice. The student does the thinking. Gemini helps them see it.

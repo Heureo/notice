@@ -1,0 +1,89 @@
+NOTICE — MAKE THE VIDEO IN ANTIGRAVITY (voice + edit)
+
+==================================================
+BEFORE YOU START: RECORD THE DEMO
+==================================================
+1. Chrome, Incognito window, page zoom 110%:
+   https://notice-304569091864.asia-southeast1.run.app
+2. Start screen recording (Win + Alt + R, or Snipping Tool > Record). Browser window only.
+3. Stay on "Do you have a piano teacher?" for about 20 seconds. Don't click.
+4. Onboard slowly (~30 s): Yes, I have a teacher > name "Lily" > Use sample code >
+   Join Ms. Tan's studio > Fill sample answers > Make my profile card > wait > Go to my page.
+5. Click "▶ Play demo". Touch nothing until the bar says "Demo finished" (~2.5 min).
+6. Wait 3 s, stop recording. Save as screen.mp4.
+   (Do it all in the same window, so Lily shows as "New" in Ms. Tan's studio.)
+
+Folder for Antigravity, e.g. C:\notice-video, containing:
+   screen.mp4, cosyvoice-clips.txt (the 12 paragraphs), optional music.mp3
+
+In Antigravity: Open Folder > C:\notice-video > Agent panel > Planning mode.
+Send the prompts one at a time. Approve the commands it asks to run.
+
+==================================================
+PROMPT 1 — make the voice-over
+==================================================
+cosyvoice-clips.txt has 12 narration paragraphs labelled vo01 to vo12 (ignore the steps at the top of the file, only use the text under each label).
+Make one audio file per paragraph, vo01.wav to vo12.wav, with a natural neural text-to-speech voice. Use the free edge-tts Python package (pip install edge-tts; ask me before installing anything, and install ffmpeg too if it's missing).
+Voice: en-US-AvaNeural (warm, friendly). Rate: +8%. Read "Miz Tan" as written.
+Then tell me the length of each file and the total. The total must be 2:56 or less; if it's longer, raise the rate in steps of 3% (max +15%) and regenerate.
+Play me vo01 so I can hear the voice before you do the rest.
+
+(If you don't like the voice, say: "Try en-GB-SoniaNeural" or "Try en-US-EmmaNeural".)
+
+--- OR: PROMPT 1 with Gemini's own voice (fits a Gemini hackathon) ---
+Use this instead of the prompt above if you'd like the narration made by Gemini.
+First set your key in the Antigravity terminal yourself (never paste it into the chat):
+   $env:GEMINI_API_KEY = "your key"
+Then send:
+
+cosyvoice-clips.txt has 12 narration paragraphs labelled vo01 to vo12 (only use the text under each label).
+Make vo01.wav to vo12.wav with the Gemini API text-to-speech model (gemini-2.5-flash-preview-tts), voice "Sulafat", reading the GEMINI_API_KEY environment variable. Never print or save the key in any file. Start each text with: "Say warmly and calmly, like a friendly music teacher, at a slightly brisk pace:" (that instruction must not be spoken).
+Save the returned PCM audio as WAV (24 kHz, mono, 16-bit). Install ffmpeg if missing (ask me first).
+Tell me each length and the total; it must be 2:56 or less. If longer, speed all clips up evenly with ffmpeg atempo (max 1.15x).
+Make vo01 first and let me hear it before doing the rest.
+(Other warm voices to try: "Achird", "Aoede".)
+
+==================================================
+PROMPT 2 — find the moments in the recording
+==================================================
+screen.mp4 is a screen recording of my web app. A dark bar at the top of the page shows "Step N of 11" during an auto demo, and "Demo finished" at the end.
+Extract one frame per second with ffmpeg into a frames/ folder, look at them, and make timeline.csv with columns: clip, screen_moment, start_seconds, using these moments:
+vo01 = 0 (start of recording, onboarding question on screen)
+vo02 = 12 seconds after vo01, same screen
+vo03 = first frame after the "Do you have a piano teacher?" screen changes (I clicked Yes)
+vo04 = first frame showing "Step 1 of 11"
+vo05 = first frame where a reply appears under Mei's first chat message ("Step 2 of 11")
+vo06 = first frame showing "Step 3 of 11"
+vo07 = first frame showing "Step 5 of 11"
+vo08 = first frame showing "Step 6 of 11"
+vo09 = first frame showing "Step 7 of 11"
+vo10 = first frame showing "Step 8 of 11"
+vo11 = first frame showing "Step 11 of 11"
+vo12 = first frame showing "Demo finished"
+Show me the table, then delete frames/.
+
+==================================================
+PROMPT 3 — cut, sync and mix
+==================================================
+Using timeline.csv and vo01.wav to vo12.wav, make final.mp4:
+- Cut screen.mp4 into parts at the start_seconds. For each part, compare its screen length with the voice that starts in it.
+  If the voice is longer: freeze the part's last frame (tpad) until the voice ends.
+  If the screen is longer: speed the part up (setpts) so it ends 0.5 s after the voice, never faster than 2.5x.
+  Expected: vo04-05 part freezes about 9 s; vo06 part about 1.4x; vo07 part about 2.5x; vo10 part about 1.7x; the last frame holds for vo11-vo12.
+- Place each vo clip at the start of its part. Never speed up or cut the voice.
+- If music.mp3 exists: mix it under the voice at about -24 dB, 2 s fade in and out, ducked while the voice plays.
+- Total 3:00 or less. If longer, speed up the waiting/typing parts first.
+- Output 1920x1080, 30 fps, H.264 + AAC, loudness about -16 LUFS.
+Show me the plan and ffmpeg commands before running them.
+
+==================================================
+PROMPT 4 — captions and title card
+==================================================
+Make captions.srt from the text in cosyvoice-clips.txt (write "Ms. Tan", not "Miz Tan", in the captions), timed to where each vo clip plays in final.mp4. Max two lines, 42 characters per line.
+Burn them in at the bottom: clean white sans-serif with a soft dark shadow. Save as final_captioned.mp4.
+Add a 2-second title card at the very start: "Notice — Gemini organises the student's own thinking", dark brown text (#3B2A20) on warm cream (#FAF6EF). Keep the total at 3:00 or less.
+
+==================================================
+PROMPT 5 — final check
+==================================================
+Check final_captioned.mp4: total length (must be 3:00 or less), no silence longer than 2 s at the start or end, audio not clipping, captions match the voice, and the "Step N of 11" moments line up with what the voice is describing. List any problems and fix them.
