@@ -1,0 +1,14 @@
+{
+  "name": "notice-piano-reflection",
+  "version": "1.0.0",
+  "description": "Piano practice reflection app: Gemini organises the student's own thinking, never replaces it.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test:prompt": "node scripts/test-prompt.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

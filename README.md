@@ -1,0 +1,120 @@
+# Notice — a piano practice reflection app
+
+Built for JustBuildLah (Prompt Builders track). Sample data only — no real student data.
+
+**What it does:** after practising, a student says what they noticed in their own messy words. The reflection agent — powered by the **Gemini API** — organises that thinking into a short summary, a 1–10 thinking-engagement score (calibrated to age) with one line on why, a warm reply, and a temporary practical suggestion (e.g. sore hand → rest and stretch). For each question or confusion the student raises, Gemini gives only a **partial answer** (a starting point), sums the confusion up as one clear question, and asks: *"Is this the question you want to bring to your teacher?"* The student brings it to the lesson, rewords it, or keeps it just for themselves. The AI organises the student's thinking; it never replaces it, and it never judges pitch, rhythm or right/wrong notes.
+
+**Practice agreement (built into the teacher view):** students practise 3–6 hours a week, at least 30 minutes per session. If a student practises less than 3 hours in a week (2 hours for ages 4–5), that week's lesson is skipped and the family isn't charged. This is agreed with families at enrolment — a practical arrangement, not a punishment.
+
+Three roles from one login screen:
+- **First visit** — before the role screen, Notice asks *“Do you have a piano teacher?”* **Yes** → first name + the teacher's invite code (sample: `DEMO-TEACHER-01`), which links the student to Ms. Tan's studio: they appear in her sidebar under *New to your studio* with a red **New** bubble (cleared when she opens them) and a *joined your studio* banner on the overview. **No** → self-learning mode: reflections, journal and progress only, with no teacher, questions-to-bring or homework. Then six quick questions (age, level, goal, music they like, weekly practice in plain words — “7 days, 30 minutes each day” = 3.5 hrs/week — and preferred teaching style), which Gemini organises into a **profile card** of tags plus one warm line, shown on the student's page and, if linked, on the teacher's dashboard with a first-lesson idea. *New here? Start as a new student* on the role screen runs it again; the auto demo always plays as Mei.
+- **Student** — a private **practice chat** through the day: talk (mic button) or type a bit at a time, and the companion replies briefly (no scores; a body-kindness step straight away if something hurts; a “why” is saved for later). **Wrap up today** — or saying “I'm done with today's reflection” — sends the whole day to the reflection agent, which scores and organises it once and locks it in for the journal and the teacher. **Add a late thought** reopens today; wrapping up again updates the same day. Then see the organised result (score ring, band scale, warm reply, body-kindness card), confirm (or reword) the questions to bring to the next lesson, and look back at a private journal. **My progress** shows practice time, reflections and the average thinking score with a Weekly / Monthly / Yearly toggle (bar chart for practice, line chart for the score). **My homework** shows what the teacher assigned after the lesson, and the student can tell the teacher how the lesson felt (voice or typing). A **Pinned recordings** sidebar keeps favourite recordings to hand: Google Drive links (the student's own or the teacher's) and any other web link. Links only, with no YouTube or Spotify connectors.
+- **Teacher** — a sidebar of all students (24 in the sample studio; today's lessons first, with search) and a **Studio overview** of everyone's practice against the agreement. Pick a student for their dashboard: practice this week, the questions they're bringing, Weekly / Monthly / Yearly progress, the last lesson's notes and the student's own feedback on it. **Lesson mode** is a chat: talk or type notes during or after the lesson; Gemini organises them (what we worked on, what to work on, for next lesson, how the teacher felt) and suggests aims and small practice steps. Nothing goes to the student yet: any time after the lesson (within two days) the student sends how it felt (voice or typing), Gemini merges both sides, and the teacher reads the feedback, edits or removes lines, then **assigns them as homework**. Only then does the student see it. Feedback sent later updates the suggestion for the teacher to review again. Never the reflection itself.
+- **Developer** — *"We look at usage patterns, not children's words."* Counts, ratios and trends only, never a student's original words or raw prompt text. **Student usage:** sessions per week, prompts per session, why-question ratio (why prompts ÷ total prompts) and "OK, I understand" count. **Teacher usage:** lesson reminders, post-lesson teaching logs, and UX complaints by category (e.g. "AI tone felt scolding"), flagged for the developer review every two weeks. Earlier summary: why-question ratio over the semester, reflections per day, "OK, I understand" rate, thinking score by age group, and guardrail checks (each AI reply is scanned for pitch/rhythm judgements and banned words). Never reflection text.
+
+## Project layout
+| File | Purpose |
+|---|---|
+| `public/` | The app (HTML, CSS, JS) — served as static files |
+| `agent-prompt.js` | **The agent prompts** — the one place to edit them: the reflection agent (Deliverable 1 + a small app addendum) and the lesson agent (teacher notes + student feedback → lesson notes, aims and small steps) |
+| `public/copy.js` | All UI wording (Deliverable 5), the thinking-score rubric (Deliverable 2), warm replies (Deliverable 3) and body-kindness fixes (Deliverable 4) |
+| `scripts/test-prompt.js` | `npm run test:prompt` — runs Deliverable 6's three test cases against live Gemini |
+| `server.js` | Serves `public/` and calls Gemini at `POST /api/reflect` (no dependencies) |
+| `Dockerfile` | Container for Cloud Run |
+
+## Run locally (Node 18+)
+```bash
+# offline demo replies (no key needed)
+npm start
+
+# with Gemini: copy .env.example to .env and put your key in it
+cp .env.example .env
+npm start
+```
+The server reads `.env` on start (no extra packages). `.env` is listed in `.gitignore`, `.dockerignore` and `.gcloudignore`, so the key is never committed or uploaded. A real `GEMINI_API_KEY` environment variable, such as the Cloud Run secret, takes priority over `.env`.
+Open http://localhost:8080.
+
+The key is read from the `GEMINI_API_KEY` environment variable on the server. It is never hardcoded and never sent to the browser. Without a key the app still works: the result screen shows a built-in sample reply, labelled "Offline demo reply". With a key it is labelled "Organised by Gemini".
+
+## Deploy to Cloud Run
+Requires the [gcloud CLI](https://cloud.google.com/sdk/docs/install) and a Google Cloud project with billing enabled.
+
+```bash
+gcloud config set project YOUR_PROJECT_ID
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+
+# Store the key in Secret Manager (paste the key, then press Ctrl+D; on Windows Ctrl+Z then Enter)
+gcloud secrets create gemini-api-key --data-file=-
+
+# Let Cloud Run read it (uses the default compute service account)
+PROJECT_NUMBER=$(gcloud projects describe $(gcloud config get-value project) --format='value(projectNumber)')
+gcloud secrets add-iam-policy-binding gemini-api-key \
+  --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
+  --role="roles/secretmanager.secretAccessor"
+
+# Build from the Dockerfile and deploy
+gcloud run deploy notice --source . --region asia-southeast1 \
+  --allow-unauthenticated --set-secrets GEMINI_API_KEY=gemini-api-key:latest
+```
+On **Windows PowerShell**, the same steps:
+```powershell
+gcloud auth login
+gcloud config set project YOUR_PROJECT_ID
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+gcloud secrets create gemini-api-key --replication-policy=automatic --data-file=-   # paste key, Enter, Ctrl+Z, Enter
+$num = gcloud projects describe (gcloud config get-value project) --format="value(projectNumber)"
+gcloud secrets add-iam-policy-binding gemini-api-key --member="serviceAccount:$num-compute@developer.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
+gcloud run deploy notice --source . --region asia-southeast1 --allow-unauthenticated --set-secrets GEMINI_API_KEY=gemini-api-key:latest
+```
+The server trims whitespace from the key, so a line break saved with the pasted secret is harmless.
+
+The command prints the service URL when it finishes. To deploy without Gemini (offline demo replies only), leave out `--set-secrets`.
+
+## The chat companion
+`POST /api/chat` answers each message in the student's practice chat with `CHAT_COMPANION_PROMPT` (in `agent-prompt.js`): one or two warm sentences, never a score, never a full answer to a “why”. The daily wrap-up still goes through `POST /api/reflect` with the Deliverable 1 prompt, using the day's messages joined together, so the Deliverable 6 checks are unchanged.
+
+## The profile agent
+
+`PROFILE_AGENT_PROMPT` in `agent-prompt.js`, served at `POST /api/profile`: turns the six welcome answers into short tags, a weekly practice total and one warm sentence (plus a first-lesson idea for the teacher). Uses only the student's own words, never judges, never guesses gender. The app's own reader of the practice time wins when it can work it out; offline there is a built-in fallback.
+
+## The lesson agent
+`POST /api/collate` sends the teacher's notes, the student's post-lesson feedback, the questions the student chose to bring and this week's practice time to Gemini with `LESSON_AGENT_PROMPT` (in `agent-prompt.js`). The output is enforced by `LESSON_SCHEMA` in `server.js`. The student's private reflections are never sent. Harsh wording is turned into kind, specific language without losing the teacher's musical point, and steps are sized to fit inside a 30-minute session. Without a key, the app uses a built-in fallback.
+
+## Swapping the agent prompt
+Replace the text of `REFLECTION_AGENT_PROMPT` in `agent-prompt.js` (currently Deliverable 1, verbatim). `APP_ADDENDUM` in the same file adds one field, `partial_answers`, the Deliverable 2 scoring rubric and the Deliverable 3/4 tone anchors; set it to `""` to run the prompt on its own. The user message is JSON: `{ student_age, voice_transcript }`. The JSON output shape is enforced separately (`RESPONSE_SCHEMA` in `server.js`), so a new prompt can't break the screens. The model is `GEMINI_MODEL` in the same file (or the `GEMINI_MODEL` env var). The default is `gemini-3.5-flash-lite`: it replies in about 2–3 seconds, which suits a live demo. `gemini-3.5-flash` gave similar quality but took about 10 seconds.
+
+## Checking the prompt (Deliverable 6)
+```bash
+npm run test:prompt        # 3 runs per case, age 12; needs GEMINI_API_KEY
+```
+It checks every field, `own_thinking_check`, fix present/null, `has_why_question`, the number of shareable questions and banned words. With `gemini-3.5-flash-lite` at temperature 0.2 the structure matches on every run. Scores: A 8/8/8, B 2/2/2, C 10/9/9 (expected 8, 2, 9). Scores can move by one between runs, because the model is not fully deterministic.
+
+## Auto demo (for recording)
+On the student home screen, press **▶ Play demo**. It runs the real flow by itself in about 2 min 30 s at video pace (11 steps: chat, wrap-up, result, progress, studio, lesson notes, Mei's feedback, Ms. Tan's small edit and assign, homework). For a live pitch, add `?pace=0.5` to the URL (about 70 s). The default pace is `DEMO_PACE` in `public/app.js`:
+1. Opens the reflection page and types the "Sore wrist + questions" sample (45 minutes) into the real text box.
+2. Clicks the real **I'm done talking** button, which calls `callReflectionAgent()` exactly like manual input. With a key it's Gemini; without one it's the offline reply.
+3. Highlights the summary, the score, the warm reply and the temporary fix.
+4. Shows the two question cards. On the first, it presses **OK, I understand**, then **Bring this question to my lesson**. On the second, it presses **Keep just for me**. The saved question appears in the "Questions for my teacher" panel. Then **Back to my space**.
+5. Opens the teacher dashboard: the practice agreement, Mei now past 3 hours so her lesson goes ahead, then her confirmed question at the top.
+
+A bar at the bottom says which step is running. Press **Stop demo** (or Esc) at any time to stop and take back control on the current screen. Each run starts by clearing earlier demo data, so every recording looks the same.
+
+## Demo script (about 3 minutes)
+The demo student is Mei, 9, Grade 2, working on the Minuet in G. Her journal already has 2 h 50 min this week, just under her 3-hour minimum, so the teacher view starts with her lesson marked as skipped. Four demo samples sit under the text box on the reflect page. Each is a real-length session (30–60 minutes) and shows a different part of the agent:
+
+| Sample | What it shows |
+|---|---|
+| Sore wrist + questions (45 min) | Rest suggestion; two questions — one brought to the lesson, one kept private |
+| A frustrating scale day (40 min) | Warm, never scolding; a calm-down suggestion; partial answer on why repeating while tense backfires |
+| A curious discovery (60 min) | High thinking score for connecting two pieces and making a musical choice |
+| A quiet, short one (30 min) | Low score explained kindly, with one small thing to notice next time |
+
+1. **Student** → "What did you notice today?" → pick **Sore wrist + questions** (or press **Talk through my thoughts** to speak) → **I'm done talking**.
+2. Point out the "Organised by Gemini" label, the score with its band, reason and rubric line, and the "Body kindness · just for today" card (press **OK, I understand**). On a question card, press **Say it my way** to show the student can reword it, then **Bring this question to my lesson**; press **Keep just for me** on the other → **Back to my space**.
+3. Optional: run **A quiet, short one** to show a low score delivered warmly. Then **Look back at your journal** on the home screen: private to the student.
+4. **Switch role → Teacher**: Mei is now at 3 h 35 min, so her lesson goes ahead; Sofia (7) is under 3 hours and skipped; Leo (5) is above his 2-hour minimum. Mei's question is at the top. Her reflection text is not shown.
+5. **Switch role → Developer**: the reflections you just ran are added to the counts ("plus N reflections from this demo session"), and the guardrail panel shows 0 judgements and 0 banned words.
+6. Reset the demo: run `localStorage.clear()` in the browser console.
+
+## Licence
+MIT — see [LICENSE](LICENSE).

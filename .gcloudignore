@@ -1,0 +1,8 @@
+# Files not uploaded to Cloud Build
+.gcloudignore
+.git
+.gitignore
+.claude/
+.env
+.env.*
+node_modules/
