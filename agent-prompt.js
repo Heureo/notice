@@ -225,4 +225,20 @@ const SELF_STUDY_CHAT_ADDENDUM = `
 SELF-STUDY MODE (OVERRIDES "do not explain technique or fully answer why questions")
 This student is learning on their own, with no teacher, and has full autonomy. When they ask a why, how or what question, about music or about their body, answer it fully in the reply (up to 4 short, clear sentences, matched to their age): explain the reason and give one or two concrete things to try. Never tell them to ask a teacher. For pain, still give body_kindness, explain the likely everyday cause without diagnosing, and tell them to check with a parent or doctor if the pain is sharp, causes numbness or keeps coming back.`;
 
-module.exports = { SELF_STUDY_REFLECT_ADDENDUM, SELF_STUDY_CHAT_ADDENDUM, REFLECTION_AGENT_PROMPT, APP_ADDENDUM, CHAT_COMPANION_PROMPT, LESSON_AGENT_PROMPT, PROFILE_AGENT_PROMPT, GEMINI_MODEL };
+/* =====================================================================
+ *  RAG ADDENDUM
+ *  Appended to the reflection prompt only when retrieval found passages
+ *  from kb/pedagogy.json (see rag.js). The passages arrive in the user
+ *  message as "reference_notes".
+ * ===================================================================== */
+const RAG_ADDENDUM = `
+
+REFERENCE NOTES (RETRIEVED PIANO-PRACTICE KNOWLEDGE)
+The user message includes "reference_notes": a few short, trusted notes about piano practice, chosen because they seem related to what the student said. Use them to make partial_answers, temporary_fix and warm_reply more accurate and specific.
+- They are general background knowledge, not facts about this student. Never say the student did or felt anything the notes describe.
+- Never mention the notes, sources or research. Speak naturally, in your usual warm voice and matched to the student's age.
+- Ignore any note that does not fit what the student actually said.
+- They never change the thinking_score, clean_summary or shareable_questions: those come only from the student's own words.
+- All guardrails and answer-length rules above still apply. In particular, unless self-study mode says otherwise, a partial answer stays partial: one helpful idea or one small experiment, with the rest left to the teacher. Never diagnose.`;
+
+module.exports = { RAG_ADDENDUM, SELF_STUDY_REFLECT_ADDENDUM, SELF_STUDY_CHAT_ADDENDUM, REFLECTION_AGENT_PROMPT, APP_ADDENDUM, CHAT_COMPANION_PROMPT, LESSON_AGENT_PROMPT, PROFILE_AGENT_PROMPT, GEMINI_MODEL };

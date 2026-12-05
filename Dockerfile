@@ -3,7 +3,8 @@
 FROM node:20-alpine
 WORKDIR /app
 ENV NODE_ENV=production
-COPY package.json server.js agent-prompt.js ./
+COPY package.json server.js agent-prompt.js rag.js ./
+COPY kb ./kb
 COPY public ./public
 USER node
 # Cloud Run sets PORT (default 8080)

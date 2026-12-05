@@ -25,6 +25,9 @@ Three roles from one login screen:
 | `public/copy.js` | All UI wording (Deliverable 5), the thinking-score rubric (Deliverable 2), warm replies (Deliverable 3) and body-kindness fixes (Deliverable 4) |
 | `scripts/test-prompt.js` | `npm run test:prompt` — runs Deliverable 6's three test cases against live Gemini |
 | `server.js` | Serves `public/` and calls Gemini at `POST /api/reflect` (no dependencies) |
+| `rag.js` | Mini RAG: embeds `kb/pedagogy.json` with Gemini embeddings and finds the passages closest to a reflection (no dependencies) |
+| `kb/pedagogy.json` | 38 short, curated piano-practice notes (technique, practice methods, body care) — no student data |
+| `kb/pedagogy.embeddings.json` | Cached embeddings of those notes, rebuilt automatically when the notes change |
 | `Dockerfile` | Container for Cloud Run |
 
 ## Run locally (Node 18+)
@@ -84,6 +87,21 @@ The command prints the service URL when it finishes. To deploy without Gemini (o
 
 ## The lesson agent
 `POST /api/collate` sends the teacher's notes, the student's post-lesson feedback, the questions the student chose to bring and this week's practice time to Gemini with `LESSON_AGENT_PROMPT` (in `agent-prompt.js`). The output is enforced by `LESSON_SCHEMA` in `server.js`. The student's private reflections are never sent. Harsh wording is turned into kind, specific language without losing the teacher's musical point, and steps are sized to fit inside a 30-minute session. Without a key, the app uses a built-in fallback.
+
+## Grounding with a mini RAG
+
+Before the reflection agent answers (`POST /api/reflect`), `rag.js` looks up related piano-practice knowledge, so starting points and body-kindness tips are grounded in curated notes instead of only Gemini's general knowledge.
+
+1. **Knowledge base:** `kb/pedagogy.json`, 38 short passages written for this app (forte and arm weight, rushing, thumb-under, voicing a melody, tired forearms, rest, and so on). It holds no student data.
+2. **Embeddings:** each passage is embedded once with `gemini-embedding-001` (768 dimensions) and cached in `kb/pedagogy.embeddings.json`. The cache carries a hash of the passages and model, so editing the notes rebuilds it automatically. No vector database: cosine similarity in plain JavaScript over 38 vectors is instant.
+3. **Retrieval:** the student's reflection is embedded as a query, and the top 3 passages scoring at least **0.62** are added to the prompt as `reference_notes`, with `RAG_ADDENDUM` (in `agent-prompt.js`). Related reflections score about 0.65–0.8; vague check-ins (about 0.58) and off-topic chat (about 0.52) get no notes.
+4. **Guardrails:** the notes are background knowledge only. They never change the thinking score, the summary or the student's questions, and a teacher-mode answer still stays a starting point. Self-study mode can use them for a full answer.
+5. **Fallback:** if there's no API key, the embedding call fails or times out (4 s), or nothing scores high enough, retrieval returns nothing and the call is exactly the same as before. The offline demo reply is unchanged.
+6. **Privacy:** the student's text is sent only to the Gemini embedding endpoint for the lookup. It is never stored, and logs show only passage ids and scores. The response includes `grounded_on` (passage ids only). The teacher and developer views are unchanged.
+
+Settings (environment variables): `RAG=off` to switch it off, `RAG_TOP_K` (default 3), `RAG_MIN_SCORE` (default 0.62), `GEMINI_EMBED_MODEL` (default `gemini-embedding-001`). `GET /api/status` shows whether RAG is on.
+
+Next steps: use the same store for the student's own past reflections (kept on their device), so Gemini can point out how their noticing has grown; and syllabus notes (ABRSM, Trinity) for skill growth.
 
 ## Swapping the agent prompt
 Replace the text of `REFLECTION_AGENT_PROMPT` in `agent-prompt.js` (currently Deliverable 1, verbatim). `APP_ADDENDUM` in the same file adds one field, `partial_answers`, the Deliverable 2 scoring rubric and the Deliverable 3/4 tone anchors; set it to `""` to run the prompt on its own. The user message is JSON: `{ student_age, voice_transcript }`. The JSON output shape is enforced separately (`RESPONSE_SCHEMA` in `server.js`), so a new prompt can't break the screens. The model is `GEMINI_MODEL` in the same file (or the `GEMINI_MODEL` env var). The default is `gemini-3.5-flash-lite`: it replies in about 2–3 seconds, which suits a live demo. `gemini-3.5-flash` gave similar quality but took about 10 seconds.

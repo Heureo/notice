@@ -23,7 +23,8 @@ const path = require("path");
   }
 })();
 
-const { SELF_STUDY_REFLECT_ADDENDUM, SELF_STUDY_CHAT_ADDENDUM, REFLECTION_AGENT_PROMPT, APP_ADDENDUM, CHAT_COMPANION_PROMPT, LESSON_AGENT_PROMPT, PROFILE_AGENT_PROMPT, GEMINI_MODEL } = require("./agent-prompt");
+const { RAG_ADDENDUM, SELF_STUDY_REFLECT_ADDENDUM, SELF_STUDY_CHAT_ADDENDUM, REFLECTION_AGENT_PROMPT, APP_ADDENDUM, CHAT_COMPANION_PROMPT, LESSON_AGENT_PROMPT, PROFILE_AGENT_PROMPT, GEMINI_MODEL } = require("./agent-prompt");
+const rag = require("./rag");
 
 const PORT = process.env.PORT || 8080;
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -136,12 +137,17 @@ async function buildProfile(b) {
 
 async function reflectWithGemini({ text, age, self = false }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-  const userMessage = JSON.stringify({ student_age: Number(age) || 10, voice_transcript: text });
+  // RAG: find related piano-practice notes; [] means "carry on exactly as before"
+  const notes = await rag.retrieve(text);
+  const userMessage = JSON.stringify({
+    student_age: Number(age) || 10, voice_transcript: text,
+    ...(notes.length ? { reference_notes: notes.map((n) => ({ title: n.title, text: n.text })) } : {}),
+  });
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY.trim() },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: REFLECTION_AGENT_PROMPT + APP_ADDENDUM + (self ? SELF_STUDY_REFLECT_ADDENDUM : "") }] },
+      systemInstruction: { parts: [{ text: REFLECTION_AGENT_PROMPT + APP_ADDENDUM + (self ? SELF_STUDY_REFLECT_ADDENDUM : "") + (notes.length ? RAG_ADDENDUM : "") }] },
       contents: [{ role: "user", parts: [{ text: userMessage }] }],
       generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA },
     }),
@@ -149,7 +155,8 @@ async function reflectWithGemini({ text, age, self = false }) {
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
   const out = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") ?? "";
-  return JSON.parse(out);
+  // grounded_on: passage ids only (never student text), so the app and tests can see what was used
+  return { ...JSON.parse(out), grounded_on: notes.map((n) => n.id) };
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
@@ -172,7 +179,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
 
   if (url.pathname === "/api/status") {
-    return sendJson(res, 200, { gemini: Boolean(process.env.GEMINI_API_KEY?.trim()), model: GEMINI_MODEL });
+    return sendJson(res, 200, { gemini: Boolean(process.env.GEMINI_API_KEY?.trim()), model: GEMINI_MODEL, rag: rag.enabled() ? { passages: rag.passages.length, top_k: rag.TOP_K, min_score: rag.MIN_SCORE } : false });
   }
 
   if (url.pathname === "/api/reflect" && req.method === "POST") {
