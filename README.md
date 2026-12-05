@@ -2,6 +2,9 @@
 
 Built for JustBuildLah (Prompt Builders track). Sample data only — no real student data.
 
+**▶ Live app:** https://notice-304569091864.asia-southeast1.run.app (runs on Google Cloud Run)
+Teacher invite code for the sample studio: `DEMO-TEACHER-01` · Watch it all in about 2½ minutes: open the app, choose **I'm a teacher or developer → I'm a Student → ▶ Play demo**.
+
 **What it does:** after practising, a student says what they noticed in their own messy words. The reflection agent — powered by the **Gemini API** — organises that thinking into a short summary, a 1–10 thinking-engagement score (calibrated to age) with one line on why, a warm reply, and a temporary practical suggestion (e.g. sore hand → rest and stretch). For each question or confusion the student raises, Gemini gives only a **partial answer** (a starting point), sums the confusion up as one clear question, and asks: *"Is this the question you want to bring to your teacher?"* The student brings it to the lesson, rewords it, or keeps it just for themselves. The AI organises the student's thinking; it never replaces it, and it never judges pitch, rhythm or right/wrong notes.
 
 **Practice agreement (built into the teacher view):** students practise 3–6 hours a week, at least 30 minutes per session. If a student practises less than 3 hours in a week (2 hours for ages 4–5), that week's lesson is skipped and the family isn't charged. This is agreed with families at enrolment — a practical arrangement, not a punishment.
