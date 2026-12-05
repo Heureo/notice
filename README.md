@@ -2,6 +2,8 @@
 
 Built for JustBuildLah (Prompt Builders track). Sample data only — no real student data.
 
+**🎬 Demo video (3 min):** [video/notice-demo.mp4](video/notice-demo.mp4) (opens in GitHub's video player)
+
 **▶ Live app:** https://notice-304569091864.asia-southeast1.run.app (runs on Google Cloud Run)
 Teacher invite code for the sample studio: `DEMO-TEACHER-01` · Watch it all in about 2½ minutes: open the app, choose **I'm a teacher or developer → I'm a Student → ▶ Play demo**.
 
