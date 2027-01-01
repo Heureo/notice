@@ -5,6 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "test": "node --test test/body.test.js",
     "test:prompt": "node scripts/test-prompt.js"
   },
   "engines": {

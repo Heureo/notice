@@ -72,3 +72,46 @@ const BODY_KINDNESS = {
   shoulder: "Take your hands off the keyboard, exhale slowly, and let your shoulders drop away from your ears. Leave the heavy chords for today so you and your teacher can check your bench height and arm comfort together.",
   tired: "Tired hands have already done plenty for today. Close the fallboard or play something gentle and easy just for the sound of it—rest is part of learning too.",
 };
+
+/* ---------- Body notes: "Where does it hurt?" ----------
+   Plain area names, not diagnoses. `look` is one thing to look at together
+   with a teacher: a starting point, never a cause or a correction. */
+COPY.body = {
+  open: "Show where it hurts",
+  header: "Where does it hurt?",
+  intro: "Turn the hand and tap the spot, or pick it from the list.",
+  privacy: "Only for your eyes, and kept on this device. Nobody is told unless you choose to tell them.",
+  privacySelf: "Only for your eyes, and kept on this device.",
+  noModel: "The 3D hand can't open on this device. The list below does the same job.",
+  levelAsk: "How much does it hurt?",
+  levels: { mild: ["Mild", "I can feel it"], moderate: ["Moderate", "It bothers me"], severe: ["Severe", "It really hurts"] },
+  save: "Save this note",
+  hands: { left: "Left", right: "Right" },
+  areas: {
+    "thumb":        { name: "Thumb",                       rest: "stretch",   look: "where your thumb rests when it isn't playing" },
+    "index":        { name: "Index finger",                rest: "handWrist", look: "how this finger lands on the key and lets go" },
+    "middle":       { name: "Middle finger",               rest: "handWrist", look: "how this finger lands on the key and lets go" },
+    "ring":         { name: "Ring finger",                 rest: "handWrist", look: "how this finger lands on the key and lets go" },
+    "little":       { name: "Little finger",               rest: "stretch",   look: "how far this finger is reaching" },
+    "thumb-base":   { name: "Thumb muscle (palm)",         rest: "stretch",   look: "how tightly your thumb is holding, and how wide the reaches are" },
+    "little-side":  { name: "Little-finger side of the palm", rest: "stretch", look: "how far your little finger is reaching" },
+    "palm":         { name: "Middle of the palm",          rest: "stretch",   look: "whether your hand stays open between wide chords" },
+    "web":          { name: "Between thumb and index",     rest: "stretch",   look: "how long your hand stays stretched open" },
+    "back":         { name: "Back of the hand",            rest: "handWrist", look: "whether your fingers lift higher than they need to" },
+    "wrist-palm":   { name: "Wrist (palm side)",           rest: "handWrist", look: "your wrist height, and how high you sit" },
+    "wrist-back":   { name: "Wrist (back)",                rest: "handWrist", look: "your wrist height, and how high you sit" },
+    "forearm-palm": { name: "Forearm (palm side)",         rest: "handWrist", look: "how hard you press, and how long you play before a break" },
+    "forearm-back": { name: "Forearm (back)",              rest: "handWrist", look: "how long you play fast passages before a break" },
+  },
+  flag: "Worth a practice check",
+  flagGrownup: "Please stop and tell a grown-up",
+  check: "Soreness here can be a sign that something in how you practise needs changing. Notice can't tell you what it is.",
+  grownup: "Stop playing for today and tell a parent or another grown-up you trust.",
+  returning: (days) => `You've noted this spot on ${days} different days in two weeks. Pain that keeps coming back needs a grown-up to know, and maybe a doctor.`,
+  lookWith: (who, look) => `Something to look at with ${who}: ${look}.`,
+  persists: "If it keeps hurting, or feels sharp, numb, tingly or swollen, stop playing and tell your teacher and a grown-up. A doctor can check it.",
+  persistsSelf: "If it keeps hurting, or feels sharp, numb, tingly or swollen, stop playing and tell a parent or another grown-up. A doctor can check it.",
+  shareText: (hand, area, level, date) => `Something hurts when I practise: ${hand.toLowerCase()} hand, ${area.toLowerCase()} (${level.toLowerCase()}, ${date}). Can we look at it together?`,
+  listHead: "Your body notes",
+  empty: "No body notes yet.",
+};

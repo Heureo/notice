@@ -23,6 +23,10 @@ Three roles from one login screen:
 | `public/` | The app (HTML, CSS, JS) — served as static files |
 | `agent-prompt.js` | **The agent prompts** — the one place to edit them: the reflection agent (Deliverable 1 + a small app addendum) and the lesson agent (teacher notes + student feedback → lesson notes, aims and small steps) |
 | `public/copy.js` | All UI wording (Deliverable 5), the thinking-score rubric (Deliverable 2), warm replies (Deliverable 3) and body-kindness fixes (Deliverable 4) |
+| `public/body-page.js`, `public/body-notes.js` | “Where does it hurt?” page (`#/body`), and the rules for its notices |
+| `public/hand-mesh.js`, `public/hand-view.js` | The 3D hand: an original shape generated from code, and its Three.js view |
+| `public/vendor/` | Three.js r188 (MIT), bundled. Sources and licences: [CREDITS.md](CREDITS.md) |
+| `test/body.test.js` | `npm test` — no key, browser or packages needed |
 | `scripts/test-prompt.js` | `npm run test:prompt` — runs Deliverable 6's three test cases against live Gemini |
 | `server.js` | Serves `public/` and calls Gemini at `POST /api/reflect` (no dependencies) |
 | `rag.js` | Mini RAG: embeds `kb/pedagogy.json` with Gemini embeddings and finds the passages closest to a reflection (no dependencies) |
@@ -87,6 +91,15 @@ The command prints the service URL when it finishes. To deploy without Gemini (o
 
 ## The lesson agent
 `POST /api/collate` sends the teacher's notes, the student's post-lesson feedback, the questions the student chose to bring and this week's practice time to Gemini with `LESSON_AGENT_PROMPT` (in `agent-prompt.js`). The output is enforced by `LESSON_SCHEMA` in `server.js`. The student's private reflections are never sent. Harsh wording is turned into kind, specific language without losing the teacher's musical point, and steps are sized to fit inside a 30-minute session. Without a key, the app uses a built-in fallback.
+
+## Where does it hurt? (3D hand)
+A student turns a 3D hand, taps the sore area (or picks it from the list beside it), and chooses mild, moderate or severe. It opens from the student home screen, and from the body-kindness card in the chat and on the result page.
+
+- **The notice:** each saved note is marked *Worth a practice check*: soreness there can be a sign that something in how they practise needs changing, with one thing to look at with the teacher. It never names a cause or a condition. A severe note, or the same spot on 3 different days within 14, becomes *Please stop and tell a grown-up*. Every saved note also says what to do if pain continues.
+- **Privacy:** notes stay in this browser (`localStorage`, key `notice.bodyNotes`), like the journal. They are never sent to Gemini or the server, and never added to the developer counts, not even as a number. The teacher sees a note only if the student presses **Tell Ms. Tan**, which shows the exact words first and can be taken back.
+- **Self-study:** no teacher is mentioned; the student is pointed to a parent or another grown-up.
+- **Without WebGL:** the list does the same job. Three.js loads only when this page opens.
+- **Wording:** all in `COPY.body` in `public/copy.js`. The hand is simplified and is not a medical model.
 
 ## Grounding with a mini RAG
 
