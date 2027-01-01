@@ -77,28 +77,35 @@ function bindBodyNotes(root, after) {
 }
 
 /* The list of spots for one view. It is the whole picture in words, so it is also the
-   way in for keyboards, screen readers and devices without WebGL. */
-const spotListHtml = (view) => Object.entries(COPY.body.groups).filter(([, g]) => g.view === view).map(([key, g]) => `
-  <div class="spot-group" role="group" aria-label="${esc(g.name)}"><h4>${esc(g.name)}</h4>
-    <div class="spot-list">${Object.entries(COPY.body.areas).filter(([, a]) => a.group === key && !a.old).map(([id, a]) =>
-      `<button class="spot" data-area="${id}"><strong>${esc(a.name)}</strong>${a.muscle ? `<span>${esc(a.muscle)}</span>` : ""}</button>`).join("")}</div></div>`).join("");
+   way in for keyboards, screen readers and devices without WebGL (where every group is open). */
+const spotListHtml = (view, allOpen) => Object.entries(COPY.body.groups).filter(([, g]) => g.view === view).map(([key, g]) => {
+  const spots = Object.entries(COPY.body.areas).filter(([, a]) => a.group === key && !a.old);
+  return `<details class="spot-group" data-group="${key}"${allOpen ? " open" : ""}><summary><span>${esc(g.name)}</span><small>${spots.length}</small></summary>
+    <div class="spot-list" role="group" aria-label="${esc(g.name)}">${spots.map(([id, a]) =>
+      `<button class="spot" data-area="${id}"><strong>${esc(a.name)}</strong>${a.muscle ? `<span>${esc(a.muscle)}</span>` : ""}</button>`).join("")}</div></details>`;
+}).join("");
 
 function viewBody() {
   setChrome(myName());
   const B = COPY.body, ids = Object.keys(B.areas).filter((id) => !B.areas[id].old);
-  let view = "hand", hand = "right", area = null, level = null, feels = [], picture = null, savedId = null, zoom = false;
-  const chips = (attr, list) => list.map(([value, label]) => `<button class="chip" data-${attr}="${esc(value)}">${esc(label)}</button>`).join("");
+  let view = "hand", hand = "right", area = null, level = null, feels = [], picture = null, savedId = null, zoom = false, waiting = true, facing = 0;
+  const chips = (attr, list) => list.map(([value, label]) => `<button data-${attr}="${esc(value)}">${esc(label)}</button>`).join("");
   renderStudent(`
     <div class="card fade-in body-card">
       <h2>${esc(B.header)}</h2>
       <p class="muted">${esc(B.intro)}</p>
       <div class="body-tabs" role="group" aria-label="Part of the body">${Object.entries(B.views).map(([k, v]) => `<button class="body-tab" data-view="${k}">${esc(v.name)}</button>`).join("")}</div>
-      <div class="body-tools">
-        <div class="chips" id="sides" role="group" aria-label="Which side"></div>
-        <div class="chips" id="turns" role="group" aria-label="Turn the picture" hidden></div>
+      <div class="stage" id="stage">
+        <div class="stage-top">
+          <div class="seg" id="sides" role="group" aria-label="Which side"></div>
+          <button class="seg-one" data-zoom hidden>${esc(B.zoomIn)}</button>
+        </div>
+        <div class="hand-box" id="handBox"><p class="muted">Getting the picture ready…</p></div>
+        <div class="stage-tip" id="stageTip" aria-hidden="true" hidden></div>
+        <div class="stage-foot" id="stageFoot" hidden><div class="seg" id="turns" role="group" aria-label="Turn the picture"></div></div>
       </div>
-      <div class="hand-box" id="handBox"><p class="muted">Getting the picture ready…</p></div>
-      <p class="body-picked" id="picked" aria-live="polite"></p>
+      <div class="body-under"><p class="body-picked" id="picked" aria-live="polite"></p>
+        <p class="legend" id="legend" aria-hidden="true" hidden><span class="dot on"></span>${esc(B.legend.on)} <span class="dot noted"></span>${esc(B.legend.noted)}</p></div>
       <div id="askWrap" hidden>
         <h3 id="feelAsk">${esc(B.feelAsk)}</h3>
         <p class="muted small">${esc(B.feelHint)}</p>
@@ -108,6 +115,7 @@ function viewBody() {
         <button class="btn walnut" id="bodySave" disabled>${ic("check")} ${esc(B.save)}</button>
       </div>
       <div id="bodySaved" role="status"></div>
+      <h3>${esc(B.listTitle)}</h3>
       <div id="spots"></div>
       <p class="muted small">${esc(B.deep)}</p>
       <p class="privacy">${ic("lock")} ${esc(selfMode() ? B.privacySelf : B.privacy)}</p>
@@ -117,10 +125,21 @@ function viewBody() {
   const card = $app.querySelector(".body-card"), $ = (id) => document.getElementById(id);
 
   const mark = (attr, test) => card.querySelectorAll(`[data-${attr}]`).forEach((b) => { const on = test(b.dataset[attr]); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  const tip = (s, e) => { // the name under the pointer (mouse only)
+    const t = $("stageTip"); if (!t) return;
+    t.hidden = !s; if (!s) return;
+    t.textContent = s.id.startsWith("to-") ? B.goTo[s.id.slice(3)] : B.areas[s.id].name;
+    const r = $("stage").getBoundingClientRect(), x = e.clientX - r.left;
+    t.style.left = Math.min(r.width - t.offsetWidth - 10, Math.max(10, x - t.offsetWidth / 2)) + "px"; t.style.top = Math.max(8, e.clientY - r.top - 46) + "px";
+  };
+  const touched = () => { facing = null; mark("turn", () => false); };
   function refresh(face) {
+    if (typeof face === "number") facing = face; else if (face === "spot") facing = null;
+    mark("turn", (v) => Number(v) === facing);
     mark("view", (v) => v === view); mark("hand", (v) => v === hand); mark("area", (v) => v === area); mark("level", (v) => v === level); mark("feel", (v) => feels.includes(v));
     $("picked").innerHTML = area ? `${ic("heart")} <b>${esc(sideName(hand, view))} · ${esc(spotName(area))}</b>` : `<span class="muted">${esc(B.pickFirst)}</span>`;
     $("askWrap").hidden = !area; $("bodySave").disabled = !area || !level;
+    const group = area && card.querySelector(`[data-group="${B.areas[area].group}"]`); if (group) group.open = true;
     picture?.set({ view, hand, area, face, zoom, notedSpots: myBodyNotes().filter((n) => groupOf(n.area).view === view).map((n) => n.hand + ":" + n.area) });
   }
   function showSaved() {
@@ -132,8 +151,9 @@ function viewBody() {
   function show(next) { // hand, arm or back
     view = next; zoom = false; clear(); savedId = null; showSaved();
     $("sides").innerHTML = chips("hand", Object.keys(B.sides).map((k) => [k, sideName(k, view)]));
-    $("turns").innerHTML = chips("turn", B.turns[view].map(([label, deg]) => [String(deg), label])) + `<button class="chip" data-zoom>${esc(B.zoomIn)}</button>`;
-    $("spots").innerHTML = spotListHtml(view);
+    $("turns").innerHTML = chips("turn", B.turns[view].map(([label, deg]) => [String(deg), label]));
+    $("spots").innerHTML = spotListHtml(view, !picture && !waiting);
+    card.querySelector("[data-zoom]").textContent = B.zoomIn; tip(null);
     refresh(0);
   }
   const pick = (id, face) => { if (id !== area) { level = null; feels = []; } area = id; savedId = null; showSaved(); refresh(face); };
@@ -161,10 +181,10 @@ function viewBody() {
   $("bodyBack").onclick = () => (location.hash = "#/student");
   show("hand");
 
-  const noPicture = () => { picture = null; const b = $("handBox"); if (!b) return; b.classList.add("none"); b.innerHTML = `<p class="muted">${esc(B.noModel)}</p>`; $("turns").hidden = true; };
+  const noPicture = () => { picture = null; waiting = false; const b = $("handBox"); if (!b) return; b.classList.add("none"); b.innerHTML = `<p class="muted">${esc(B.noModel)}</p>`; $("stageFoot").hidden = $("legend").hidden = card.querySelector("[data-zoom]").hidden = true; $("stage").classList.add("none"); card.querySelectorAll(".spot-group").forEach((d) => (d.open = true)); };
   const box = $("handBox");
-  bodyView(box, { onPick: (id, side) => { hand = side; pick(id); }, onGo: show, onLost: noPicture }).then((v) => {
+  bodyView(box, { onPick: (id, side) => { hand = side; pick(id); }, onGo: show, onHover: tip, onMove: touched, onLost: noPicture }).then((v) => {
     if (!box.isConnected) return v.close(); // left before it was ready
-    picture = v; $("turns").hidden = false; refresh(area ? "spot" : undefined);
+    picture = v; waiting = false; $("stageFoot").hidden = $("legend").hidden = card.querySelector("[data-zoom]").hidden = false; refresh(area ? "spot" : undefined);
   }).catch((e) => { console.info("3D picture unavailable, using the list:", e.message); if (box.isConnected) noPicture(); });
 }

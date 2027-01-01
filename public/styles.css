@@ -812,14 +812,9 @@ main:has(.teacher-layout) { padding-left: 24px; padding-right: 24px; }
 /* ---------- Where does it hurt? ---------- */
 .home-links { flex-wrap: wrap; }
 .body-btn { padding: 8px 16px; font-size: .88rem; margin-top: 8px; }
-.body-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
 .body-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; padding: 5px; background: var(--soft); border-radius: 16px; }
 .body-tab { flex: 1 1 auto; border: 0; background: none; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
 .body-tab.on { background: #fff; color: var(--walnut); box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
-.hand-box { height: 580px; margin-top: 16px; background: radial-gradient(circle at 50% 40%, #fff, var(--soft)); border: 1px solid var(--line); border-radius: 18px; display: grid; place-items: center; overflow: hidden; }
-.hand-box.none { height: auto; padding: 18px; }
-.hand-box canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
-.spot-group h4 { margin: 20px 0 8px; }
 .spot-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .spot { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 9px 13px; font: inherit; font-size: .9rem; color: var(--ink); text-align: left; cursor: pointer; }
 .spot strong, .spot span { display: block; }
@@ -830,7 +825,6 @@ main:has(.teacher-layout) { padding-left: 24px; padding-right: 24px; }
 .feel-tag { background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 1px 10px; }
 .body-card .chip:focus-visible, .level:focus-visible, .spot:focus-visible, .body-tab:focus-visible { outline: 2px solid var(--walnut); outline-offset: 2px; }
 .body-card .chip.on:hover { color: #fff; }
-.body-picked { min-height: 1.5em; margin: 16px 0 0; }
 .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 16px; }
 .level { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
 .level strong, .level span { display: block; }
@@ -846,15 +840,51 @@ main:has(.teacher-layout) { padding-left: 24px; padding-right: 24px; }
 .body-acts .btn { padding: 8px 16px; font-size: .88rem; }
 .body-acts .btn.text { padding: 8px 2px; }
 @media (max-width: 720px) {
-  .hand-box { height: 480px; }
-}
+  }
 .body-card .privacy { margin-top: 24px; }
 @media (max-width: 520px) {
   .body-card { padding: 32px 20px; }
-  .body-tools .chip { padding: 6px 11px; }
   .levels { gap: 6px; }
   .level { padding: 10px; }
   .spot-list { grid-template-columns: 1fr 1fr; }
   .body-tab { padding: 9px 8px; font-size: .9rem; }
 }
 #spots + .small { margin-top: 16px; }
+
+/* The picture and its controls */
+.stage { position: relative; margin-top: 14px; border-radius: 22px; overflow: hidden; border: 1px solid var(--line);
+  background: radial-gradient(60% 52% at 50% 46%, #fffdfa 0%, #faf5ee 55%, #f1e9df 100%); }
+.stage-top, .stage-foot { position: absolute; left: 0; right: 0; z-index: 1; display: flex; gap: 8px; padding: 14px; pointer-events: none; }
+.stage-top { top: 0; justify-content: space-between; }
+.stage-foot { bottom: 0; justify-content: center; }
+.stage [hidden] { display: none; }
+.seg, .seg-one { pointer-events: auto; background: rgba(255, 255, 255, .86); border: 1px solid rgba(120, 90, 60, .13); border-radius: 99px; box-shadow: 0 2px 10px rgba(90, 60, 30, .07); backdrop-filter: blur(6px); }
+.seg { display: inline-flex; padding: 3px; }
+.seg button, .seg-one { font: inherit; font-size: .84rem; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+.seg button { border: 0; background: none; border-radius: 99px; padding: 7px 13px; }
+.seg-one { padding: 0 15px; min-height: 38px; }
+.seg button:hover, .seg-one:hover { color: var(--walnut); }
+.seg button.on { background: var(--walnut); color: #fff; }
+.seg button:focus-visible, .seg-one:focus-visible, .spot-group summary:focus-visible { outline: 2px solid var(--walnut); outline-offset: 2px; }
+.hand-box { height: 590px; margin: 6px 0 64px; display: grid; place-items: center; }
+.hand-box canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; animation: appear .5s ease both; }
+@keyframes appear { from { opacity: 0; } }
+.stage.none .hand-box { height: auto; margin: 0; padding: 68px 22px 22px; }
+.stage-tip { position: absolute; z-index: 2; pointer-events: none; background: rgba(45, 32, 24, .9); color: #fff; font-size: .82rem; padding: 6px 11px; border-radius: 9px; white-space: nowrap; }
+.body-under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; margin-top: 14px; }
+.body-picked { min-height: 1.5em; margin: 0; flex: 1 1 260px; }
+.legend { margin: 0; font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.legend[hidden] { display: none; }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: #a8442f; }
+.dot.noted { background: #dfa65c; margin-left: 8px; }
+.spot-group { border-top: 1px solid var(--line); }
+.spot-group:last-child { border-bottom: 1px solid var(--line); }
+.spot-group summary { display: flex; align-items: center; gap: 8px; padding: 13px 4px; cursor: pointer; font-weight: 600; list-style: none; }
+.spot-group summary::-webkit-details-marker { display: none; }
+.spot-group summary small { color: var(--muted); font-weight: 500; }
+.spot-group summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg) translate(-3px, -3px); transition: transform .2s; }
+.spot-group[open] summary::after { transform: rotate(225deg) translate(-3px, -3px); }
+.spot-group .spot-list { padding: 2px 0 16px; }
+@media (max-width: 720px) { .hand-box { height: 470px; margin-top: 44px; } }
+@media (max-width: 520px) { .stage-top, .stage-foot { padding: 10px; } .seg button { padding: 7px 9px; font-size: .78rem; } .stage-foot .seg button { padding: 7px 8px; } .seg-one { padding: 0 12px; font-size: .78rem; } }
+@media (prefers-reduced-motion: reduce) { .hand-box canvas { animation: none; } }

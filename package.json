@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test test/body.test.js",
+    "build:body": "node models/bake.js",
     "test:prompt": "node scripts/test-prompt.js"
   },
   "engines": {

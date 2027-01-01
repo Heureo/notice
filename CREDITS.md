@@ -1,9 +1,9 @@
 # Credits and licences
 
 ## 3D hand, arm and back
-- **Source:** original work for Notice. `public/body-mesh.js` generates all three shapes from code when the page opens.
+- **Source:** original work for Notice. `models/shapes.js` describes all three shapes in numbers, and `models/bake.js` turns them into the files in `public/models/`.
 - **Licence:** MIT, the same as this repository ([LICENSE](LICENSE)).
-- No scanned, downloaded, traced or converted anatomy model was used, including BodyParts3D and Z-Anatomy.
+- No scanned, downloaded, traced or converted anatomy model or texture was used, including BodyParts3D and Z-Anatomy.
 - They are simplified shapes with muscle areas placed by hand from general anatomy knowledge. They are not anatomically exact and not a medical model.
 
 ## Three.js

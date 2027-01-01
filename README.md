@@ -24,7 +24,8 @@ Three roles from one login screen:
 | `agent-prompt.js` | **The agent prompts** — the one place to edit them: the reflection agent (Deliverable 1 + a small app addendum) and the lesson agent (teacher notes + student feedback → lesson notes, aims and small steps) |
 | `public/copy.js` | All UI wording (Deliverable 5), the thinking-score rubric (Deliverable 2), warm replies (Deliverable 3) and body-kindness fixes (Deliverable 4) |
 | `public/body-page.js`, `public/body-notes.js` | “Where does it hurt, or feel stuck?” page (`#/body`), and the rules for its notices |
-| `public/body-mesh.js`, `public/body-view.js` | The 3D hand, arm and back: original shapes generated from code, and their Three.js view |
+| `models/` | The 3D hand, arm and back as code: `shapes.js` describes them, `npm run build:body` bakes them into `public/models/` |
+| `public/body-mesh.js`, `public/body-view.js` | Reads the baked models and draws them with Three.js: light, colours, turning, tapping |
 | `public/vendor/` | Three.js r188 (MIT), bundled. Sources and licences: [CREDITS.md](CREDITS.md) |
 | `test/body.test.js` | `npm test` — no key, browser or packages needed |
 | `scripts/test-prompt.js` | `npm run test:prompt` — runs Deliverable 6's three test cases against live Gemini |
@@ -100,6 +101,7 @@ A student switches between **Hand**, **Arm** and **Back, shoulders and neck**, t
 - **Self-study:** no teacher is mentioned; the student is pointed to a parent or another grown-up.
 - **Without WebGL:** the list offers the same spots, sides, feelings and strengths. Three.js loads only when this page opens.
 - **Wording:** all in `COPY.body` in `public/copy.js`. Each spot belongs to a group, which sets its heading and its "look at" line.
+- **The models:** smooth curved forms, with each muscle drawn as a tapering stroke that sets its border, its swelling and its fibre lines. Cropped ends fade out, and the back has no head. To change one, edit `models/shapes.js`, then `npm run build:body`; `npm test` checks that the back's file still matches its description.
 - **Limits of the model:** it is simplified and is not a medical model. Muscles that lie under others share the nearest spot, and its label says so: opponens pollicis, opponens digiti minimi and the palmar interossei. Supinator, flexor digitorum profundus, levator scapulae, rhomboids and quadratus lumborum are also deep; they have their own spot where they are easiest to point to.
 
 ## Grounding with a mini RAG
