@@ -1,10 +1,10 @@
 # Credits and licences
 
-## 3D hand
-- **Source:** original work for Notice. `public/hand-mesh.js` generates the shape from code when the page opens.
+## 3D hand, arm and back
+- **Source:** original work for Notice. `public/body-mesh.js` generates all three shapes from code when the page opens.
 - **Licence:** MIT, the same as this repository ([LICENSE](LICENSE)).
 - No scanned, downloaded, traced or converted anatomy model was used, including BodyParts3D and Z-Anatomy.
-- It is a simplified hand with area names written for this app. It is not anatomically exact and not a medical model.
+- They are simplified shapes with muscle areas placed by hand from general anatomy knowledge. They are not anatomically exact and not a medical model.
 
 ## Three.js
 - **Source:** [three](https://www.npmjs.com/package/three) 0.188.0, https://threejs.org
