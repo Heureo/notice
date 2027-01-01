@@ -1,6 +1,6 @@
 /* =====================================================================
  *  Notice — piano reflection app (hackathon demo)
- *  Routes: #/login  #/student  #/reflect  #/result  #/journal  #/teacher  #/dev
+ *  Routes: #/login  #/student  #/reflect  #/result  #/journal  #/body  #/teacher  #/dev
  *  The Gemini call happens on the server (server.js) so the API key
  *  never reaches the browser.
  * ===================================================================== */
@@ -13,7 +13,7 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("notice." + k)) ?? d; } catch { return d; } },
   set(k, v) { localStorage.setItem("notice." + k, JSON.stringify(v)); },
 };
-const DEMO_KEYS = ["meiTodayScore", "journal", "sharedQuestions", "devEvents", "lessons", "chatToday"];
+const DEMO_KEYS = ["meiTodayScore", "journal", "sharedQuestions", "devEvents", "lessons", "chatToday", "bodyNotes"];
 let lastResult = null;
 let sessionOpen = false; // one practice session can hold several prompts ("Add another thought")
 
@@ -297,7 +297,7 @@ function viewLogin() {
 /* ---------- First-time onboarding: "Do you have a piano teacher?" ---------- */
 let onboardSkipped = false;
 let justJoined = null; // one-time welcome banner on the student home
-const freshStart = () => ["journal", "chatToday", "meiTodayScore"].forEach((k) => localStorage.removeItem("notice." + k));
+const freshStart = () => ["journal", "chatToday", "meiTodayScore", "bodyNotes"].forEach((k) => localStorage.removeItem("notice." + k));
 
 function viewOnboarding() {
   setChrome(null);
@@ -707,6 +707,7 @@ function viewStudentHome() {
       ${myMeter()}
       <div class="home-links">
         <a class="journal-link" href="#/journal">${ic("book")} My journal</a>
+        <a class="journal-link" href="#/body">${ic("heart")} ${esc(COPY.body.open)}</a>
         <button class="btn ghost play-demo" id="playDemo">▶ Play demo</button>
       </div>
     </div>
@@ -819,7 +820,7 @@ function chatBubble(m) {
   if (m.role === "note") return `<div class="chat-note">${ic("check")} ${esc(m.text)} <a href="#/result">See today's summary</a></div>`;
   return `<div class="msg ai"><span class="avatar-ai">${ICONS.spark}</span><div>
       <div class="bubble ai">${esc(m.text)}</div>
-      ${m.body ? `<div class="bubble body">${ic("heart")} ${esc(m.body)}</div>` : ""}
+      ${m.body ? `<div class="bubble body">${ic("heart")} ${esc(m.body)}</div>${bodyButton()}` : ""}
     </div></div>`;
 }
 
@@ -1108,6 +1109,7 @@ function fixCard(r) {
         <strong>Body kindness · just for today</strong>
         <p>${esc(r.suggestion)}</p>
         ${r.fixAcknowledged ? `<span class="understood">${ic("check")} Got it—rest well.</span>` : `<button class="btn sage" id="fixOk">${esc(COPY.ok)}</button>`}
+        ${bodyButton()}
       </div>
     </div>`;
 }
@@ -1823,8 +1825,11 @@ function viewJournal() {
             </div>
           </div>`).join("")}
       </div>
+      ${myBodyNotes().length ? `<div id="journalBody">${bodyNotesSection()}</div>` : ""}
       <div class="row"><button class="btn walnut" onclick="location.hash='#/student'">${esc(COPY.backHome)}</button></div>
     </div>`);
+  const body = document.getElementById("journalBody");
+  if (body) bindBodyNotes(body, () => (body.innerHTML = bodyNotesSection()));
 }
 
 /* ---------- Developer dashboard (aggregated only) ---------- */
@@ -2261,7 +2266,7 @@ async function runAutoDemo() {
 /* ---------- Router ---------- */
 const routes = {
   "#/login": viewLogin, "#/student": viewStudentHome, "#/reflect": viewReflect, "#/journal": viewJournal,
-  "#/result": viewResult, "#/teacher": viewTeacher, "#/dev": viewDev, "#/after-lesson": viewAfterLesson,
+  "#/result": viewResult, "#/body": viewBody, "#/teacher": viewTeacher, "#/dev": viewDev, "#/after-lesson": viewAfterLesson,
   "#/welcome": viewOnboarding, "#/about-me": viewAboutMe,
 };
 function route() {

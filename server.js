@@ -9,6 +9,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 
 /* Load .env for local runs (no dependency). Real environment variables win,
    so Cloud Run's secret is used in production; .env is never uploaded. */
@@ -159,6 +160,7 @@ async function reflectWithGemini({ text, age, self = false }) {
   return { ...JSON.parse(out), grounded_on: notes.map((n) => n.id) };
 }
 
+const zipped = new Map();
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
 
 function sendJson(res, status, obj) {
@@ -236,7 +238,18 @@ const server = http.createServer(async (req, res) => {
   if (!file.startsWith(PUBLIC_DIR + path.sep)) return sendJson(res, 403, { error: "forbidden" });
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    const ext = path.extname(file), type = TYPES[ext] || "application/octet-stream";
+    // the 3D models and Three.js are large: send them compressed, and keep the result for next time
+    if ([".js", ".css", ".bin"].includes(ext) && /\bgzip\b/.test(req.headers["accept-encoding"] || "")) {
+      const old = zipped.get(file);
+      const send = (z) => { res.writeHead(200, { "Content-Type": type, "Content-Encoding": "gzip", Vary: "Accept-Encoding" }); res.end(z); };
+      if (old?.from.equals(buf)) return send(old.z);
+      return zlib.gzip(buf, (bad, z) => {
+        if (bad) { res.writeHead(200, { "Content-Type": type }); return res.end(buf); }
+        zipped.set(file, { from: buf, z }); send(z);
+      });
+    }
+    res.writeHead(200, { "Content-Type": type });
     res.end(buf);
   });
 });
